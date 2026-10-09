@@ -1,0 +1,76 @@
+<form [formRoot]="registerForm">
+  <div>
+    <label>
+      <span>Nom d'utilisateur</span>
+      <input [formField]="registerForm.username" class="wiki-input mt-2" />
+    </label>
+
+    @if (registerForm.username().touched() && registerForm.username().invalid()) {
+      <ul>
+        @for (error of registerForm.username().errors(); track error) {
+          <li>{{ error.message }}</li>
+        }
+      </ul>
+    }
+  </div>
+
+  <div class="mt-2">
+    <label>
+      <span>Adresse mail</span>
+      <input type="email" [formField]="registerForm.email" class="wiki-input mt-2" />
+    </label>
+
+    @if (registerForm.email().touched() && registerForm.email().invalid()) {
+      <ul>
+        @for (error of registerForm.email().errors(); track error) {
+          <li>{{ error.message }}</li>
+        }
+      </ul>
+    }
+  </div>
+
+  <div class="mt-2">
+    <label>
+      <span>Mot de passe</span>
+      <input type="password" [formField]="registerForm.password" class="wiki-input mt-2" />
+    </label>
+
+    @if (registerForm.password().touched() && registerForm.password().invalid()) {
+      <ul>
+        @for (error of registerForm.password().errors(); track error) {
+          <li>{{ error.message }}</li>
+        }
+      </ul>
+    }
+  </div>
+
+  <div class="mt-2">
+    <label>
+      <span>Confirmation du mot de passe</span>
+      <input
+        type="password"
+        [formField]="registerForm.passwordConfirmation"
+        class="wiki-input mt-2"
+      />
+    </label>
+
+    @if (
+      registerForm.passwordConfirmation().touched() && registerForm.passwordConfirmation().invalid()
+    ) {
+      <ul>
+        @for (error of registerForm.passwordConfirmation().errors(); track error) {
+          <li>{{ error.message }}</li>
+        }
+      </ul>
+    }
+  </div>
+
+  <button type="submit" [disabled]="registerForm().invalid()" class="wiki-button mt-2">
+    S'inscrire
+  </button>
+</form>
+
+<p class="mt-2">
+  Déjà un compte ?
+  <a routerLink="/auth/login" class="wiki-link">Se connecter</a>
+</p>

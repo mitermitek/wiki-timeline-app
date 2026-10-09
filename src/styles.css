@@ -1,3 +1,51 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+@theme {
+    --color-wiki-link: #36c;
+    --color-wiki-link-visited: #795cb2;
+    --color-wiki-link-hover: #2a4b8d;
+
+    --color-wiki-text: #202122;
+    --color-wiki-muted: #54595d;
+    --color-wiki-border: #a2a9b1;
+
+    --color-wiki-surface: #fff;
+    --color-wiki-surface-muted: #f8f9fa;
+
+    --color-wiki-gray-50: #f8f9fa;
+    --color-wiki-gray-100: #eaecf0;
+    --color-wiki-gray-200: #c8ccd1;
+    --color-wiki-gray-300: #a2a9b1;
+    --color-wiki-gray-400: #72777d;
+    --color-wiki-gray-500: #54595d;
+    --color-wiki-gray-600: #404244;
+    --color-wiki-gray-700: #202122;
+}
+
+@layer components {
+    .wiki-input {
+        @apply w-full rounded border border-wiki-border bg-wiki-surface px-3 py-2 text-wiki-text;
+    }
+
+    .wiki-input::placeholder {
+        color: var(--color-wiki-muted);
+    }
+
+    .wiki-input:focus-visible {
+        @apply border-wiki-link outline-none ring-2 ring-wiki-link/30;
+    }
+
+    .wiki-button {
+        @apply inline-flex items-center justify-center rounded border border-transparent bg-wiki-link px-4 py-2 font-medium text-white transition-colors hover:bg-wiki-link-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wiki-link focus-visible:ring-offset-2 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .wiki-checkbox {
+        @apply size-4 shrink-0 cursor-pointer accent-wiki-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wiki-link focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .wiki-link {
+        @apply text-wiki-link underline underline-offset-2 transition-colors visited:text-wiki-link-visited hover:text-wiki-link-hover focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-wiki-link/50;
+    }
+}

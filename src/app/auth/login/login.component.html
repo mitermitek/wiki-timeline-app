@@ -1,0 +1,50 @@
+<form [formRoot]="loginForm">
+  <div>
+    <label>
+      <span>Adresse mail</span>
+      <input type="email" [formField]="loginForm.email" class="wiki-input mt-2" />
+    </label>
+
+    @if (loginForm.email().touched() && loginForm.email().invalid()) {
+      <ul>
+        @for (error of loginForm.email().errors(); track error) {
+          <li>{{ error.message }}</li>
+        }
+      </ul>
+    }
+  </div>
+
+  <div class="mt-2">
+    <label>
+      <span>Mot de passe</span>
+      <input type="password" [formField]="loginForm.password" class="wiki-input mt-2" />
+    </label>
+
+    @if (loginForm.password().touched() && loginForm.password().invalid()) {
+      <ul>
+        @for (error of loginForm.password().errors(); track error) {
+          <li>{{ error.message }}</li>
+        }
+      </ul>
+    }
+  </div>
+
+  <div class="mt-2">
+    <input
+      type="checkbox"
+      id="remember-me"
+      [formField]="loginForm.rememberMe"
+      class="wiki-checkbox mr-2"
+    />
+    <label for="remember-me">Se souvenir de moi</label>
+  </div>
+
+  <button type="submit" [disabled]="loginForm().invalid()" class="wiki-button mt-2">
+    Se connecter
+  </button>
+</form>
+
+<p class="mt-2">
+  Pas encore de compte ?
+  <a routerLink="/auth/register" class="wiki-link">Créer un compte</a>
+</p>
