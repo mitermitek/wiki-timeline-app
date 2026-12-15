@@ -20,3 +20,29 @@ export interface UserGameHistoryItem {
     };
   };
 }
+
+export interface UserGameDetail extends Omit<UserGameHistoryItem, 'dailyGame'> {
+  dailyGame: UserGameHistoryItem['dailyGame'] & {
+    dateType: number;
+    entities: UserGameDetailEntity[];
+  };
+  entries: UserGameDetailEntry[];
+}
+
+export interface UserGameDetailEntity {
+  id: number;
+  title: string;
+  description: string | null;
+  year: number | null;
+  dateType: number;
+  theme: {
+    id: number;
+    name: string;
+  };
+}
+
+export interface UserGameDetailEntry {
+  id: number;
+  entity: UserGameDetailEntity;
+  order: number;
+}

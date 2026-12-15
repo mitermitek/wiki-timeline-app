@@ -1,10 +1,12 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { HistoryService } from './history.service';
 import { PaginationResponse, UserGameHistoryItem } from './history';
 
 @Component({
   selector: 'app-history',
+  imports: [RouterLink],
   templateUrl: './history.component.html',
   styleUrl: './history.component.css',
 })

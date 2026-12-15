@@ -46,6 +46,18 @@
   margin: 0 0 0.75rem;
 }
 
+.history-card a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.history-card a:focus-visible {
+  border-radius: 0.125rem;
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 .history-details {
   display: grid;
   gap: 0.75rem;

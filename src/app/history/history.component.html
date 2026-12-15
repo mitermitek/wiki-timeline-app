@@ -17,7 +17,9 @@
       <ol class="history-list" aria-label="Parties récentes, de la plus récente à la plus ancienne">
         @for (game of data.items; track game.id) {
           <li class="history-card">
-            <h2>{{ game.dailyGame.theme.name }}</h2>
+            <h2>
+              <a [routerLink]="['/history', game.id]">{{ game.dailyGame.theme.name }}</a>
+            </h2>
             <dl class="history-details">
               <div>
                 <dt>Date</dt>
