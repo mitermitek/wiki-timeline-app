@@ -16,4 +16,16 @@ describe('history route', () => {
 
     expect(router.url).toBe('/auth/login?returnUrl=%2Fhistory');
   });
+
+  it('blocks unauthenticated visitors from a past game detail', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideRouter(routes)],
+    });
+    TestBed.inject(AuthService).isAuthenticated.set(false);
+
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/history/21');
+
+    expect(router.url).toBe('/auth/login?returnUrl=%2Fhistory%2F21');
+  });
 });

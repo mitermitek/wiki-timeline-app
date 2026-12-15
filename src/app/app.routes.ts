@@ -38,6 +38,11 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       {
+        path: ':id',
+        loadComponent: () =>
+          import('./history/history-detail.component').then((m) => m.HistoryDetailComponent),
+      },
+      {
         path: '',
         loadComponent: () => import('./history/history.component').then((m) => m.HistoryComponent),
       },

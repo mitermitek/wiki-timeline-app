@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { environment } from '../../environments/environment';
 import { HistoryComponent } from './history.component';
 
@@ -11,7 +12,7 @@ describe('HistoryComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [HistoryComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(HistoryComponent);
@@ -67,6 +68,7 @@ describe('HistoryComponent', () => {
     expect(text).toContain('Terminée');
     expect(text).toContain('En cours');
     expect(text).toContain('125');
+    expect(fixture.nativeElement.querySelector('a')?.getAttribute('href')).toBe('/history/21');
   });
 
   it('uses the returned page metadata to enable only valid pagination', () => {
