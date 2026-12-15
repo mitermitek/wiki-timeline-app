@@ -3,6 +3,11 @@ import { guestGuard } from './auth/guest-guard';
 
 export const routes: Routes = [
   {
+    path: 'leaderboard',
+    loadComponent: () =>
+      import('./leaderboard/leaderboard.component').then((m) => m.LeaderboardComponent),
+  },
+  {
     path: 'auth/register',
     loadComponent: () =>
       import('./auth/register/register.component').then((m) => m.RegisterComponent),
