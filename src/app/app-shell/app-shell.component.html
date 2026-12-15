@@ -1,17 +1,42 @@
-<header class="border-b border-wiki-border bg-wiki-surface-muted">
+<header class="border-b border-wiki-border bg-wiki-surface">
   <nav
     aria-label="Navigation principale"
-    class="mx-auto flex max-w-5xl flex-wrap items-center gap-4 px-4 py-3"
+    class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6"
   >
-    <a routerLink="/game" class="wiki-link font-semibold">Jeu du jour</a>
-    <a routerLink="/history" class="wiki-link">Historique</a>
-    <a routerLink="/leaderboard" class="wiki-link">Classement</a>
+    <a
+      routerLink="/game"
+      routerLinkActive="font-semibold"
+      ariaCurrentWhenActive="page"
+      class="wiki-link"
+      >Jeu du jour</a
+    >
+    <a
+      routerLink="/history"
+      routerLinkActive="font-semibold"
+      ariaCurrentWhenActive="page"
+      class="wiki-link"
+      >Historique</a
+    >
+    <a
+      routerLink="/leaderboard"
+      routerLinkActive="font-semibold"
+      ariaCurrentWhenActive="page"
+      class="wiki-link"
+      >Classement</a
+    >
     @if (authService.isAuthenticated()) {
-      <button type="button" class="wiki-button ml-auto" (click)="logout()">Se déconnecter</button>
+      <button type="button" class="wiki-button-secondary ml-auto" (click)="logout()">
+        Se déconnecter
+      </button>
     }
   </nav>
 </header>
 @if (logoutError()) {
-  <p class="mx-auto max-w-5xl px-4 pt-3 text-red-800" role="alert">{{ logoutError() }}</p>
+  <p
+    class="mx-auto mt-4 max-w-5xl border-l-2 border-wiki-text px-4 py-1 text-wiki-text sm:px-6"
+    role="alert"
+  >
+    {{ logoutError() }}
+  </p>
 }
 <router-outlet />

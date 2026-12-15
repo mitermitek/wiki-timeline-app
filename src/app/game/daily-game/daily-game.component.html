@@ -1,36 +1,42 @@
-<main class="mx-auto max-w-3xl px-4 py-8" aria-labelledby="daily-game-title">
-  <h1 id="daily-game-title" class="text-2xl font-bold text-wiki-text">Le défi du jour</h1>
+<main class="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14" aria-labelledby="daily-game-title">
+  <h1 id="daily-game-title" class="text-3xl font-semibold tracking-tight text-wiki-text">
+    Le défi du jour
+  </h1>
   @let pageState = state();
   @switch (pageState.kind) {
     @case ('loading') {
       <p class="mt-4 text-wiki-muted" role="status" aria-live="polite">Chargement du défi…</p>
     }
     @case ('unavailable') {
-      <section class="mt-4 rounded border border-wiki-border bg-wiki-surface-muted p-4">
+      <section class="mt-8 border-l-2 border-wiki-border py-2 pl-4">
         <p>Aucun défi n’est publié pour aujourd’hui.</p>
-        <button type="button" class="wiki-button mt-4" (click)="load()">Réessayer</button>
+        <button type="button" class="wiki-button-secondary mt-4" (click)="load()">Réessayer</button>
       </section>
     }
     @case ('error') {
-      <section
-        class="mt-4 rounded border border-red-800 bg-wiki-surface-muted p-4 text-red-900"
-        role="alert"
-      >
+      <section class="mt-8 border-l-2 border-wiki-text py-2 pl-4 text-wiki-text" role="alert">
         <p>{{ pageState.message }}</p>
-        <button type="button" class="wiki-button mt-4" (click)="load()">Réessayer</button>
+        <button type="button" class="wiki-button-secondary mt-4" (click)="load()">Réessayer</button>
       </section>
     }
     @case ('game') {
-      <section class="mt-4">
-        <h2 class="text-xl font-semibold text-wiki-text">
+      <section class="mt-8">
+        <h2 class="text-2xl font-medium tracking-tight text-wiki-text">
           {{ pageState.game.dailyGame.theme.name }}
         </h2>
         @if (pageState.game.completedAt) {
-          <section class="mt-4" aria-labelledby="daily-game-result-title">
-            <h3 id="daily-game-result-title" class="font-semibold text-wiki-text">
+          @let resultScore = pageState.game.score | fallback: '—';
+          @let resultAttempts = attemptsUsed() | fallback: '—';
+          @let resultAttemptsDisplay = resultAttempts + ' / ' + maxAttempts;
+          @let resultDuration = pageState.game.startedAt | elapsedTime: pageState.game.completedAt;
+          <section class="mt-6" aria-labelledby="daily-game-result-title">
+            <h3
+              id="daily-game-result-title"
+              class="text-sm font-semibold uppercase tracking-wide text-wiki-muted"
+            >
               Résultat final
             </h3>
-            <p class="mt-2 text-wiki-muted" role="status" aria-live="polite">
+            <p class="mt-2 font-medium text-wiki-text" role="status" aria-live="polite">
               @switch (terminalOutcome()) {
                 @case ('success') {
                   Réponse correcte · Défi réussi
@@ -44,39 +50,48 @@
                 }
               }
             </p>
-            <dl class="mt-2 grid gap-2 text-wiki-text sm:grid-cols-3">
-              <div>
-                <dt class="text-wiki-muted">Score</dt>
-                <dd>{{ pageState.game.score | fallback: '—' }}</dd>
+            <dl
+              class="mt-4 grid divide-y divide-wiki-gray-200 border-y border-wiki-gray-200 text-wiki-text sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+            >
+              <div class="py-3 sm:py-0 sm:pr-4">
+                <dt class="pt-3 text-sm text-wiki-muted sm:pt-0">Score</dt>
+                <dd class="text-xl font-semibold tabular-nums">{{ resultScore }}</dd>
               </div>
-              <div>
-                <dt class="text-wiki-muted">Tentatives</dt>
-                <dd>{{ attemptsUsed() | fallback: '—' }} / {{ maxAttempts }}</dd>
+              <div class="py-3 sm:px-4 sm:py-0">
+                <dt class="text-sm text-wiki-muted">Tentatives</dt>
+                <dd class="text-xl font-semibold tabular-nums">{{ resultAttemptsDisplay }}</dd>
               </div>
-              <div>
-                <dt class="text-wiki-muted">Temps écoulé</dt>
-                <dd>{{ pageState.game.startedAt | elapsedTime: pageState.game.completedAt }}</dd>
+              <div class="pb-3 sm:pl-4 sm:pb-0">
+                <dt class="text-sm text-wiki-muted">Temps écoulé</dt>
+                <dd class="text-xl font-semibold tabular-nums">{{ resultDuration }}</dd>
               </div>
             </dl>
           </section>
         } @else {
-          <p class="mt-2 text-wiki-muted" id="reorder-instructions">
-            Ordonnez les événements du plus ancien au plus récent. Utilisez les boutons de
-            déplacement ou les flèches du clavier.
-          </p>
+          <div class="mt-4 border-l-2 border-wiki-border pl-4">
+            <p class="text-wiki-muted" id="reorder-instructions">
+              Ordonnez les événements du plus ancien au plus récent. Utilisez les boutons de
+              déplacement ou les flèches du clavier.
+            </p>
+          </div>
         }
         @if (hasAttempts() && !pageState.game.completedAt) {
-          <p class="mt-2 text-wiki-muted" aria-live="polite">
+          <p
+            class="mt-5 border-l-2 border-wiki-text py-1 pl-4 font-medium text-wiki-text"
+            aria-live="polite"
+          >
             Réponse incorrecte · Tentatives restantes : {{ attemptsRemaining() }}
           </p>
         }
         @if (isSubmitting()) {
-          <p class="mt-2 text-wiki-muted" role="status" aria-live="polite">
+          <p class="mt-4 text-sm text-wiki-muted" role="status" aria-live="polite">
             Envoi de votre réponse…
           </p>
         }
         @if (submissionError(); as errorMessage) {
-          <p class="mt-2 text-red-900" role="alert">{{ errorMessage }}</p>
+          <p class="mt-4 border-l-2 border-wiki-text py-1 pl-4 text-wiki-text" role="alert">
+            {{ errorMessage }}
+          </p>
         }
         <app-game-timeline
           [entities]="pageState.game.dailyGame.entities"
@@ -89,7 +104,7 @@
         @if (!pageState.game.completedAt) {
           <button
             type="button"
-            class="wiki-button mt-4"
+            class="wiki-button mt-6"
             [disabled]="isSubmitting()"
             aria-label="Valider mon ordre"
             (click)="submitAttempt()"

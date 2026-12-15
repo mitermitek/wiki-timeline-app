@@ -1,76 +1,84 @@
-<form [formRoot]="registerForm">
-  <div>
-    <label>
-      <span>Nom d'utilisateur</span>
-      <input [formField]="registerForm.username" class="wiki-input mt-2" />
-    </label>
+<main class="auth-page" aria-labelledby="register-title">
+  <section class="auth-card">
+    <p class="text-sm font-semibold uppercase tracking-wide text-wiki-muted">Wiki Timeline</p>
+    <h1 id="register-title">Créer un compte</h1>
 
-    @if (registerForm.username().touched() && registerForm.username().invalid()) {
-      <ul>
-        @for (error of registerForm.username().errors(); track error) {
-          <li>{{ error.message }}</li>
+    <form [formRoot]="registerForm" class="auth-form">
+      <div>
+        <label>
+          <span>Nom d'utilisateur</span>
+          <input [formField]="registerForm.username" class="wiki-input" />
+        </label>
+
+        @if (registerForm.username().touched() && registerForm.username().invalid()) {
+          <ul class="auth-errors">
+            @for (error of registerForm.username().errors(); track error) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
         }
-      </ul>
-    }
-  </div>
+      </div>
 
-  <div class="mt-2">
-    <label>
-      <span>Adresse mail</span>
-      <input type="email" [formField]="registerForm.email" class="wiki-input mt-2" />
-    </label>
+      <div>
+        <label>
+          <span>Adresse mail</span>
+          <input type="email" [formField]="registerForm.email" class="wiki-input" />
+        </label>
 
-    @if (registerForm.email().touched() && registerForm.email().invalid()) {
-      <ul>
-        @for (error of registerForm.email().errors(); track error) {
-          <li>{{ error.message }}</li>
+        @if (registerForm.email().touched() && registerForm.email().invalid()) {
+          <ul class="auth-errors">
+            @for (error of registerForm.email().errors(); track error) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
         }
-      </ul>
-    }
-  </div>
+      </div>
 
-  <div class="mt-2">
-    <label>
-      <span>Mot de passe</span>
-      <input type="password" [formField]="registerForm.password" class="wiki-input mt-2" />
-    </label>
+      <div>
+        <label>
+          <span>Mot de passe</span>
+          <input type="password" [formField]="registerForm.password" class="wiki-input" />
+        </label>
 
-    @if (registerForm.password().touched() && registerForm.password().invalid()) {
-      <ul>
-        @for (error of registerForm.password().errors(); track error) {
-          <li>{{ error.message }}</li>
+        @if (registerForm.password().touched() && registerForm.password().invalid()) {
+          <ul class="auth-errors">
+            @for (error of registerForm.password().errors(); track error) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
         }
-      </ul>
-    }
-  </div>
+      </div>
 
-  <div class="mt-2">
-    <label>
-      <span>Confirmation du mot de passe</span>
-      <input
-        type="password"
-        [formField]="registerForm.passwordConfirmation"
-        class="wiki-input mt-2"
-      />
-    </label>
+      <div>
+        <label>
+          <span>Confirmation du mot de passe</span>
+          <input
+            type="password"
+            [formField]="registerForm.passwordConfirmation"
+            class="wiki-input"
+          />
+        </label>
 
-    @if (
-      registerForm.passwordConfirmation().touched() && registerForm.passwordConfirmation().invalid()
-    ) {
-      <ul>
-        @for (error of registerForm.passwordConfirmation().errors(); track error) {
-          <li>{{ error.message }}</li>
+        @if (
+          registerForm.passwordConfirmation().touched() &&
+          registerForm.passwordConfirmation().invalid()
+        ) {
+          <ul class="auth-errors">
+            @for (error of registerForm.passwordConfirmation().errors(); track error) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
         }
-      </ul>
-    }
-  </div>
+      </div>
 
-  <button type="submit" [disabled]="registerForm().invalid()" class="wiki-button mt-2">
-    S'inscrire
-  </button>
-</form>
+      <button type="submit" [disabled]="registerForm().invalid()" class="wiki-button">
+        S'inscrire
+      </button>
+    </form>
 
-<p class="mt-2">
-  Déjà un compte ?
-  <a routerLink="/auth/login" class="wiki-link">Se connecter</a>
-</p>
+    <p class="auth-footer">
+      Déjà un compte ?
+      <a routerLink="/auth/login" class="wiki-link">Se connecter</a>
+    </p>
+  </section>
+</main>
