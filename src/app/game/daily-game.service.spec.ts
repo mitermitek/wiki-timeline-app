@@ -61,6 +61,19 @@ describe('DailyGameService', () => {
     expect(result).toEqual(game);
   });
 
+  it('submits the complete entity order using the challenge entity ids unchanged', () => {
+    const attempts = [10, 12, 11];
+    service.submitAttempt(game.id, attempts).subscribe();
+
+    const request = httpTestingController.expectOne(
+      `${environment.apiUrl}/user-games/${game.id}/daily/attempts`,
+    );
+    expect(request.request.method).toBe('POST');
+    expect(request.request.withCredentials).toBe(true);
+    expect(request.request.body).toEqual({ attempts: [10, 12, 11] });
+    request.flush(game);
+  });
+
   it('retrieves today’s game after the API reports it already exists', () => {
     let result: UserGame | undefined;
     service.openDailyGame().subscribe((openedGame) => (result = openedGame));
