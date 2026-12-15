@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { AppShellComponent } from './app-shell.component';
+import { AppShellComponent } from './app-shell/app-shell.component';
 import { authGuard } from './auth/auth-guard';
 import { guestGuard } from './auth/guest-guard';
 
@@ -28,7 +28,7 @@ export const routes: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import('./game/daily-game.component').then((m) => m.DailyGameComponent),
+          import('./game/daily-game/daily-game.component').then((m) => m.DailyGameComponent),
       },
     ],
   },
@@ -40,11 +40,14 @@ export const routes: Routes = [
       {
         path: ':id',
         loadComponent: () =>
-          import('./history/history-detail.component').then((m) => m.HistoryDetailComponent),
+          import('./history/history-detail/history-detail.component').then(
+            (m) => m.HistoryDetailComponent,
+          ),
       },
       {
         path: '',
-        loadComponent: () => import('./history/history.component').then((m) => m.HistoryComponent),
+        loadComponent: () =>
+          import('./history/history/history.component').then((m) => m.HistoryComponent),
       },
     ],
   },
@@ -55,7 +58,9 @@ export const routes: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import('./leaderboard/leaderboard.component').then((m) => m.LeaderboardComponent),
+          import('./leaderboard/leaderboard/leaderboard.component').then(
+            (m) => m.LeaderboardComponent,
+          ),
       },
     ],
   },

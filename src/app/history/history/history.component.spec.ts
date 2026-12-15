@@ -2,7 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { environment } from '../../environments/environment';
+import { environment } from '../../../environments/environment';
 import { HistoryComponent } from './history.component';
 
 describe('HistoryComponent', () => {
@@ -68,6 +68,7 @@ describe('HistoryComponent', () => {
     expect(text).toContain('Terminée');
     expect(text).toContain('En cours');
     expect(text).toContain('125');
+    expect(text).toContain('—');
     expect(fixture.nativeElement.querySelector('a')?.getAttribute('href')).toBe('/history/21');
   });
 
@@ -195,6 +196,24 @@ describe('HistoryComponent', () => {
           },
         },
       ],
+      page: 2,
+      pageSize: 20,
+      totalCount: 21,
+      totalPages: 2,
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Page 2 sur 2');
+  });
+
+  it('cancels an older page request when a new page is requested', () => {
+    const previousRequest = httpTestingController.expectOne(
+      `${environment.apiUrl}/user-games?page=1&pageSize=20`,
+    );
+    fixture.componentInstance.loadPage(2);
+    expect(previousRequest.cancelled).toBe(true);
+
+    httpTestingController.expectOne(`${environment.apiUrl}/user-games?page=2&pageSize=20`).flush({
+      items: [],
       page: 2,
       pageSize: 20,
       totalCount: 21,

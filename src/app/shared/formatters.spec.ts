@@ -1,4 +1,5 @@
 import { formatDate, formatElapsedTime } from './formatters';
+import { FallbackPipe } from './presentation.pipes';
 
 describe('shared formatters', () => {
   it('formats valid ISO dates and rejects malformed or impossible dates', () => {
@@ -14,5 +15,13 @@ describe('shared formatters', () => {
     );
     expect(formatElapsedTime('2026-12-15T10:01:00Z', '2026-12-15T10:00:00Z')).toBe('0 min 0 s');
     expect(formatElapsedTime('not-a-date', '2026-12-15T10:00:00Z')).toBe('—');
+  });
+
+  it('uses the fallback only for missing values', () => {
+    const pipe = new FallbackPipe();
+    expect(pipe.transform(null, '—')).toBe('—');
+    expect(pipe.transform(undefined, '—')).toBe('—');
+    expect(pipe.transform(0, '—')).toBe(0);
+    expect(pipe.transform('', '—')).toBe('');
   });
 });
