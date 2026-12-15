@@ -11,8 +11,9 @@ describe('history route', () => {
     });
     TestBed.inject(AuthService).isAuthenticated.set(false);
 
-    const navigationSucceeded = await TestBed.inject(Router).navigateByUrl('/history');
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/history');
 
-    expect(navigationSucceeded).toBe(false);
+    expect(router.url).toBe('/auth/login?returnUrl=%2Fhistory');
   });
 });

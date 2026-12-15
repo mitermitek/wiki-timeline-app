@@ -1,12 +1,13 @@
 import { Routes } from '@angular/router';
+import { AppShellComponent } from './app-shell.component';
 import { authGuard } from './auth/auth-guard';
 import { guestGuard } from './auth/guest-guard';
 
 export const routes: Routes = [
   {
-    path: 'leaderboard',
-    loadComponent: () =>
-      import('./leaderboard/leaderboard.component').then((m) => m.LeaderboardComponent),
+    path: '',
+    pathMatch: 'full',
+    redirectTo: 'game',
   },
   {
     path: 'auth/register',
@@ -20,8 +21,35 @@ export const routes: Routes = [
     canActivate: [guestGuard],
   },
   {
-    path: 'history',
-    loadComponent: () => import('./history/history.component').then((m) => m.HistoryComponent),
+    path: 'game',
+    component: AppShellComponent,
     canActivate: [authGuard],
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./game/daily-game.component').then((m) => m.DailyGameComponent),
+      },
+    ],
+  },
+  {
+    path: 'history',
+    component: AppShellComponent,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./history/history.component').then((m) => m.HistoryComponent),
+      },
+    ],
+  },
+  {
+    path: 'leaderboard',
+    loadComponent: () =>
+      import('./leaderboard/leaderboard.component').then((m) => m.LeaderboardComponent),
+  },
+  {
+    path: '**',
+    redirectTo: 'game',
   },
 ];
