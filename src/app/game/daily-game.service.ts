@@ -13,6 +13,12 @@ export class DailyGameService {
     return this.httpClient.post<UserGame>(`${this.apiUrl}/daily`, null);
   }
 
+  submitAttempt(userGameId: number, attempts: number[]): Observable<UserGame> {
+    return this.httpClient.post<UserGame>(`${this.apiUrl}/${userGameId}/daily/attempts`, {
+      attempts,
+    });
+  }
+
   getUserGames(page = 1, pageSize = 50): Observable<UserGamesPage> {
     const params = new HttpParams().set('page', page).set('pageSize', pageSize);
     return this.httpClient.get<UserGamesPage>(this.apiUrl, { params });

@@ -1,7 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { DailyGameService } from './daily-game.service';
-import { UserGame } from './daily-game';
+import { GameEntity, UserGame } from './daily-game';
+
+const MAX_ATTEMPTS = 5;
 
 type GamePageState =
   | { kind: 'loading' }
@@ -44,13 +46,38 @@ type GamePageState =
                 Partie terminée · Score : {{ pageState.game.score ?? 0 }}
               </p>
             } @else {
-              <p class="mt-2 text-wiki-muted">
-                Ordonnez les événements du plus ancien au plus récent.
+              <p class="mt-2 text-wiki-muted" id="reorder-instructions">
+                Ordonnez les événements du plus ancien au plus récent. Utilisez les boutons de
+                déplacement ou les flèches du clavier.
               </p>
             }
+            @if (attemptsUsed() > 0 && !pageState.game.completedAt) {
+              <p class="mt-2 text-wiki-muted" aria-live="polite">
+                Réponse incorrecte · Tentatives restantes : {{ attemptsRemaining() }}
+              </p>
+            }
+            @if (isSubmitting()) {
+              <p class="mt-2 text-wiki-muted" role="status" aria-live="polite">
+                Envoi de votre réponse…
+              </p>
+            }
+            @if (submissionError(); as errorMessage) {
+              <p class="mt-2 text-red-900" role="alert">{{ errorMessage }}</p>
+            }
             <ol class="mt-4 space-y-3">
-              @for (entity of pageState.game.dailyGame.entities; track entity.id) {
-                <li class="rounded border border-wiki-border bg-wiki-surface p-4">
+              @for (entity of orderedEntities(); track entity.id; let index = $index) {
+                <li
+                  class="rounded border border-wiki-border bg-wiki-surface p-4"
+                  [attr.draggable]="canReorder()"
+                  [attr.aria-describedby]="canReorder() ? 'reorder-instructions' : null"
+                  [attr.aria-keyshortcuts]="canReorder() ? 'ArrowUp ArrowDown' : null"
+                  [attr.tabindex]="canReorder() ? 0 : null"
+                  (keydown)="onEntityKeydown($event, entity.id)"
+                  (dragstart)="onDragStart($event, entity.id)"
+                  (dragover)="onDragOver($event)"
+                  (drop)="onDrop($event, entity.id)"
+                  (dragend)="draggedEntityId.set(null)"
+                >
                   <h3 class="font-semibold text-wiki-text">{{ entity.title }}</h3>
                   @if (entity.description) {
                     <p class="mt-1 text-wiki-muted">{{ entity.description }}</p>
@@ -58,9 +85,43 @@ type GamePageState =
                   @if (pageState.game.completedAt && entity.year !== null) {
                     <p class="mt-2 font-medium text-wiki-text">{{ entity.year }}</p>
                   }
+                  @if (canReorder()) {
+                    <div class="mt-3 flex gap-2">
+                      <button
+                        type="button"
+                        class="wiki-button min-h-11 min-w-11"
+                        [disabled]="index === 0 || isSubmitting()"
+                        [attr.aria-label]="'Monter ' + entity.title"
+                        (click)="moveEntity(entity.id, -1)"
+                      >
+                        Monter
+                      </button>
+                      <button
+                        type="button"
+                        class="wiki-button min-h-11 min-w-11"
+                        [disabled]="index === orderedEntities().length - 1 || isSubmitting()"
+                        [attr.aria-label]="'Descendre ' + entity.title"
+                        (click)="moveEntity(entity.id, 1)"
+                      >
+                        Descendre
+                      </button>
+                    </div>
+                  }
                 </li>
               }
             </ol>
+            <p class="sr-only" aria-live="polite">{{ reorderAnnouncement() }}</p>
+            @if (!pageState.game.completedAt) {
+              <button
+                type="button"
+                class="wiki-button mt-4"
+                [disabled]="isSubmitting()"
+                aria-label="Valider mon ordre"
+                (click)="submitAttempt()"
+              >
+                Valider mon ordre
+              </button>
+            }
           </section>
         }
       }
@@ -70,6 +131,31 @@ type GamePageState =
 export class DailyGameComponent implements OnInit {
   private readonly dailyGameService = inject(DailyGameService);
   protected readonly state = signal<GamePageState>({ kind: 'loading' });
+  protected readonly isSubmitting = signal(false);
+  protected readonly submissionError = signal<string | null>(null);
+  protected readonly draggedEntityId = signal<number | null>(null);
+  protected readonly reorderAnnouncement = signal('');
+  private readonly orderedEntityIds = signal<number[]>([]);
+  private readonly game = computed(() => {
+    const currentState = this.state();
+    return currentState.kind === 'game' ? currentState.game : null;
+  });
+  protected readonly orderedEntities = computed(() => {
+    const entities = this.game()?.dailyGame.entities ?? [];
+    const entitiesById = new Map(entities.map((entity) => [entity.id, entity]));
+    return this.orderedEntityIds()
+      .map((id) => entitiesById.get(id))
+      .filter((entity): entity is GameEntity => entity !== undefined);
+  });
+  protected readonly attemptsUsed = computed(
+    () => this.game()?.entries.filter((entry) => entry.order === 1).length ?? 0,
+  );
+  protected readonly attemptsRemaining = computed(() =>
+    Math.max(0, MAX_ATTEMPTS - this.attemptsUsed()),
+  );
+  protected readonly canReorder = computed(
+    () => !!this.game() && !this.game()?.completedAt && !this.isSubmitting(),
+  );
 
   ngOnInit(): void {
     this.load();
@@ -77,8 +163,12 @@ export class DailyGameComponent implements OnInit {
 
   protected load(): void {
     this.state.set({ kind: 'loading' });
+    this.submissionError.set(null);
     this.dailyGameService.openDailyGame().subscribe({
-      next: (game) => this.state.set({ kind: 'game', game }),
+      next: (game) => {
+        this.orderedEntityIds.set(game.dailyGame.entities.map((entity) => entity.id));
+        this.state.set({ kind: 'game', game });
+      },
       error: (error: unknown) => {
         if (error instanceof HttpErrorResponse && error.status === 404) {
           this.state.set({ kind: 'unavailable' });
@@ -94,5 +184,109 @@ export class DailyGameComponent implements OnInit {
         });
       },
     });
+  }
+
+  protected moveEntity(entityId: number, offset: number): void {
+    if (!this.canReorder()) {
+      return;
+    }
+
+    this.reorderEntity(entityId, this.orderedEntityIds().indexOf(entityId) + offset);
+  }
+
+  protected onEntityKeydown(event: KeyboardEvent, entityId: number): void {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') {
+      return;
+    }
+
+    event.preventDefault();
+    this.moveEntity(entityId, event.key === 'ArrowUp' ? -1 : 1);
+  }
+
+  protected onDragStart(event: DragEvent, entityId: number): void {
+    if (!this.canReorder()) {
+      event.preventDefault();
+      return;
+    }
+
+    this.draggedEntityId.set(entityId);
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', String(entityId));
+    }
+  }
+
+  protected onDragOver(event: DragEvent): void {
+    if (this.canReorder()) {
+      event.preventDefault();
+      if (event.dataTransfer) {
+        event.dataTransfer.dropEffect = 'move';
+      }
+    }
+  }
+
+  protected onDrop(event: DragEvent, targetEntityId: number): void {
+    event.preventDefault();
+    if (!this.canReorder()) {
+      this.draggedEntityId.set(null);
+      return;
+    }
+
+    const sourceEntityId = this.draggedEntityId();
+    if (sourceEntityId !== null && sourceEntityId !== targetEntityId) {
+      this.reorderEntity(sourceEntityId, this.orderedEntityIds().indexOf(targetEntityId));
+    }
+    this.draggedEntityId.set(null);
+  }
+
+  protected submitAttempt(): void {
+    const game = this.game();
+    if (
+      !game ||
+      !this.canReorder() ||
+      this.orderedEntityIds().length !== game.dailyGame.entities.length
+    ) {
+      return;
+    }
+
+    this.isSubmitting.set(true);
+    this.submissionError.set(null);
+    this.dailyGameService.submitAttempt(game.id, this.orderedEntityIds()).subscribe({
+      next: (updatedGame) => {
+        this.state.set({ kind: 'game', game: updatedGame });
+        this.isSubmitting.set(false);
+        this.submissionError.set(null);
+      },
+      error: (error: unknown) => {
+        this.isSubmitting.set(false);
+        this.submissionError.set(
+          error instanceof HttpErrorResponse && error.status === 0
+            ? 'Vérifiez votre connexion, puis réessayez. Votre ordre est conservé.'
+            : 'Votre réponse n’a pas pu être envoyée. Votre ordre est conservé ; réessayez.',
+        );
+      },
+    });
+  }
+
+  private reorderEntity(entityId: number, targetIndex: number): void {
+    const ids = this.orderedEntityIds();
+    const sourceIndex = ids.indexOf(entityId);
+    if (
+      sourceIndex < 0 ||
+      targetIndex < 0 ||
+      targetIndex >= ids.length ||
+      sourceIndex === targetIndex
+    ) {
+      return;
+    }
+
+    const reorderedIds = [...ids];
+    reorderedIds.splice(sourceIndex, 1);
+    reorderedIds.splice(targetIndex, 0, entityId);
+    this.orderedEntityIds.set(reorderedIds);
+    this.submissionError.set(null);
+    this.reorderAnnouncement.set(
+      `${this.game()?.dailyGame.entities.find((entity) => entity.id === entityId)?.title} déplacé à la position ${targetIndex + 1} sur ${ids.length}.`,
+    );
   }
 }
