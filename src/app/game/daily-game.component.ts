@@ -11,6 +11,8 @@ type GamePageState =
   | { kind: 'unavailable' }
   | { kind: 'error'; message: string };
 
+type GameOutcome = 'success' | 'exhausted';
+
 @Component({
   selector: 'app-daily-game',
   template: `
@@ -42,9 +44,38 @@ type GamePageState =
               {{ pageState.game.dailyGame.theme.name }}
             </h2>
             @if (pageState.game.completedAt) {
-              <p class="mt-2 text-wiki-muted">
-                Partie terminée · Score : {{ pageState.game.score ?? 0 }}
-              </p>
+              <section class="mt-4" aria-labelledby="daily-game-result-title">
+                <h3 id="daily-game-result-title" class="font-semibold text-wiki-text">
+                  Résultat final
+                </h3>
+                <p class="mt-2 text-wiki-muted" role="status" aria-live="polite">
+                  @switch (terminalOutcome()) {
+                    @case ('success') {
+                      Réponse correcte · Défi réussi
+                    }
+                    @case ('exhausted') {
+                      Tentatives épuisées
+                    }
+                    @default {
+                      Partie terminée
+                    }
+                  }
+                </p>
+                <dl class="mt-2 grid gap-2 text-wiki-text sm:grid-cols-3">
+                  <div>
+                    <dt class="text-wiki-muted">Score</dt>
+                    <dd>{{ pageState.game.score ?? '—' }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-wiki-muted">Tentatives</dt>
+                    <dd>{{ attemptsUsed() }} / {{ maxAttempts }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-wiki-muted">Temps écoulé</dt>
+                    <dd>{{ elapsedTime() }}</dd>
+                  </div>
+                </dl>
+              </section>
             } @else {
               <p class="mt-2 text-wiki-muted" id="reorder-instructions">
                 Ordonnez les événements du plus ancien au plus récent. Utilisez les boutons de
@@ -82,8 +113,10 @@ type GamePageState =
                   @if (entity.description) {
                     <p class="mt-1 text-wiki-muted">{{ entity.description }}</p>
                   }
-                  @if (pageState.game.completedAt && entity.year !== null) {
-                    <p class="mt-2 font-medium text-wiki-text">{{ entity.year }}</p>
+                  @if (pageState.game.completedAt) {
+                    <p class="mt-2 font-medium text-wiki-text">
+                      {{ entity.year ?? 'Année inconnue' }}
+                    </p>
                   }
                   @if (canReorder()) {
                     <div class="mt-3 flex gap-2">
@@ -135,17 +168,39 @@ export class DailyGameComponent implements OnInit {
   protected readonly submissionError = signal<string | null>(null);
   protected readonly draggedEntityId = signal<number | null>(null);
   protected readonly reorderAnnouncement = signal('');
+  protected readonly terminalOutcome = signal<GameOutcome | null>(null);
   private readonly orderedEntityIds = signal<number[]>([]);
+  protected readonly maxAttempts = MAX_ATTEMPTS;
   private readonly game = computed(() => {
     const currentState = this.state();
     return currentState.kind === 'game' ? currentState.game : null;
   });
   protected readonly orderedEntities = computed(() => {
-    const entities = this.game()?.dailyGame.entities ?? [];
+    const game = this.game();
+    const entities = game?.dailyGame.entities ?? [];
+    if (game?.completedAt) {
+      return [...entities].sort(compareEntitiesByYear);
+    }
+
     const entitiesById = new Map(entities.map((entity) => [entity.id, entity]));
     return this.orderedEntityIds()
       .map((id) => entitiesById.get(id))
       .filter((entity): entity is GameEntity => entity !== undefined);
+  });
+  protected readonly elapsedTime = computed(() => {
+    const game = this.game();
+    if (!game?.completedAt) {
+      return '—';
+    }
+
+    const elapsedSeconds = Math.max(
+      0,
+      Math.floor((Date.parse(game.completedAt) - Date.parse(game.startedAt)) / 1000),
+    );
+    if (!Number.isFinite(elapsedSeconds)) {
+      return '—';
+    }
+    return `${Math.floor(elapsedSeconds / 60)} min ${elapsedSeconds % 60} s`;
   });
   protected readonly attemptsUsed = computed(
     () => this.game()?.entries.filter((entry) => entry.order === 1).length ?? 0,
@@ -164,6 +219,7 @@ export class DailyGameComponent implements OnInit {
   protected load(): void {
     this.state.set({ kind: 'loading' });
     this.submissionError.set(null);
+    this.terminalOutcome.set(null);
     this.dailyGameService.openDailyGame().subscribe({
       next: (game) => {
         this.orderedEntityIds.set(game.dailyGame.entities.map((entity) => entity.id));
@@ -251,9 +307,16 @@ export class DailyGameComponent implements OnInit {
 
     this.isSubmitting.set(true);
     this.submissionError.set(null);
-    this.dailyGameService.submitAttempt(game.id, this.orderedEntityIds()).subscribe({
+    const submittedEntityIds = [...this.orderedEntityIds()];
+    this.dailyGameService.submitAttempt(game.id, submittedEntityIds).subscribe({
       next: (updatedGame) => {
         this.state.set({ kind: 'game', game: updatedGame });
+        const isChronological = updatedGame.completedAt
+          ? isChronologicalSubmission(submittedEntityIds, updatedGame.dailyGame.entities)
+          : null;
+        this.terminalOutcome.set(
+          isChronological === null ? null : isChronological ? 'success' : 'exhausted',
+        );
         this.isSubmitting.set(false);
         this.submissionError.set(null);
       },
@@ -289,4 +352,32 @@ export class DailyGameComponent implements OnInit {
       `${this.game()?.dailyGame.entities.find((entity) => entity.id === entityId)?.title} déplacé à la position ${targetIndex + 1} sur ${ids.length}.`,
     );
   }
+}
+
+function isChronologicalSubmission(
+  submittedEntityIds: number[],
+  revealedEntities: GameEntity[],
+): boolean | null {
+  const entitiesById = new Map(revealedEntities.map((entity) => [entity.id, entity]));
+  const submittedYears = submittedEntityIds.map((id) => entitiesById.get(id)?.year);
+  if (submittedYears.some((year) => year === undefined)) {
+    return null;
+  }
+
+  const sortedYears = [...submittedYears].sort(compareYears);
+  return submittedYears.every((year, index) => year === sortedYears[index]);
+}
+
+function compareEntitiesByYear(left: GameEntity, right: GameEntity): number {
+  return compareYears(left.year, right.year);
+}
+
+function compareYears(left: number | null | undefined, right: number | null | undefined): number {
+  if (left == null) {
+    return right == null ? 0 : -1;
+  }
+  if (right == null) {
+    return 1;
+  }
+  return left - right;
 }

@@ -79,12 +79,33 @@ describe('DailyGameComponent', () => {
 
   it('reveals years for a completed game', async () => {
     service.openDailyGame.mockReturnValue(
-      of({ ...game, completedAt: '2026-12-15T10:05:00', score: 800 }),
+      of({
+        ...game,
+        completedAt: '2026-12-15T10:05:00',
+        score: 970,
+        entries: game.dailyGame.entities.map((entity, index) => ({
+          id: index + 1,
+          entity,
+          order: index + 1,
+        })),
+      }),
     );
     await createComponent();
 
-    expect(fixture.nativeElement.textContent).toContain('753');
-    expect(fixture.nativeElement.textContent).toContain('Score : 800');
+    expect(
+      Array.from(fixture.nativeElement.querySelectorAll('ol li')).map((item: unknown) =>
+        String((item as HTMLLIElement).textContent),
+      ),
+    ).toEqual([
+      expect.stringContaining('476'),
+      expect.stringContaining('753'),
+      expect.stringContaining('1789'),
+    ]);
+    expect(
+      Array.from(fixture.nativeElement.querySelectorAll('dl dd')).map((value: unknown) =>
+        String((value as HTMLElement).textContent),
+      ),
+    ).toEqual(['970', '1 / 5', '5 min 0 s']);
   });
 
   it('explains that today has no published challenge and allows retrying', async () => {
@@ -217,6 +238,103 @@ describe('DailyGameComponent', () => {
     ).click();
     fixture.detectChanges();
     expect(service.submitAttempt).toHaveBeenNthCalledWith(2, game.id, [11, 10, 12]);
+  });
+
+  it('finishes a correct attempt and shows its result in chronological order', async () => {
+    service.openDailyGame.mockReturnValue(of(game));
+    service.submitAttempt.mockReturnValue(
+      of({
+        ...game,
+        completedAt: '2026-12-15T10:05:00',
+        score: 970,
+        entries: [
+          { id: 1, entity: game.dailyGame.entities[1], order: 1 },
+          { id: 2, entity: game.dailyGame.entities[0], order: 2 },
+          { id: 3, entity: game.dailyGame.entities[2], order: 3 },
+        ],
+      }),
+    );
+    await createComponent();
+
+    (
+      fixture.nativeElement.querySelector(
+        'button[aria-label="Monter Chute de Rome"]',
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+    (
+      fixture.nativeElement.querySelector(
+        'button[aria-label="Valider mon ordre"]',
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Réponse correcte');
+    expect(
+      Array.from(fixture.nativeElement.querySelectorAll('dl dd')).map((value: unknown) =>
+        String((value as HTMLElement).textContent),
+      ),
+    ).toEqual(['970', '1 / 5', '5 min 0 s']);
+    expect(
+      Array.from(fixture.nativeElement.querySelectorAll('ol li')).map((item: unknown) =>
+        String((item as HTMLLIElement).textContent),
+      ),
+    ).toEqual([
+      expect.stringContaining('476'),
+      expect.stringContaining('753'),
+      expect.stringContaining('1789'),
+    ]);
+    expect(
+      fixture.nativeElement.querySelector('button[aria-label="Valider mon ordre"]'),
+    ).toBeNull();
+  });
+
+  it('finishes after the fifth incorrect attempt without treating historical entries as the answer', async () => {
+    service.openDailyGame.mockReturnValue(of(game));
+    service.submitAttempt.mockReturnValue(
+      of({
+        ...game,
+        completedAt: '2026-12-15T10:05:00',
+        score: 170,
+        entries: Array.from({ length: 5 }, (_, attemptIndex) =>
+          [game.dailyGame.entities[0], game.dailyGame.entities[1], game.dailyGame.entities[2]].map(
+            (entity, index) => ({
+              id: attemptIndex * 3 + index + 1,
+              entity,
+              order: index + 1,
+            }),
+          ),
+        ).flat(),
+      }),
+    );
+    await createComponent();
+
+    (
+      fixture.nativeElement.querySelector(
+        'button[aria-label="Valider mon ordre"]',
+      ) as HTMLButtonElement
+    ).click();
+    fixture.detectChanges();
+
+    expect(service.submitAttempt).toHaveBeenCalledWith(game.id, [10, 11, 12]);
+    expect(fixture.nativeElement.textContent).toContain('Tentatives épuisées');
+    expect(
+      Array.from(fixture.nativeElement.querySelectorAll('dl dd')).map((value: unknown) =>
+        String((value as HTMLElement).textContent),
+      ),
+    ).toEqual(['170', '5 / 5', '5 min 0 s']);
+    expect(
+      Array.from(fixture.nativeElement.querySelectorAll('ol li')).map((item: unknown) =>
+        String((item as HTMLLIElement).textContent),
+      ),
+    ).toEqual([
+      expect.stringContaining('476'),
+      expect.stringContaining('753'),
+      expect.stringContaining('1789'),
+    ]);
+    expect(
+      fixture.nativeElement.querySelector('button[aria-label="Valider mon ordre"]'),
+    ).toBeNull();
   });
 
   it('announces submission loading and prevents duplicate attempts while pending', async () => {
