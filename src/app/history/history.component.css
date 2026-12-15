@@ -1,0 +1,78 @@
+.history-page {
+  margin: 0 auto;
+  max-width: 48rem;
+  padding: 2rem 1rem;
+}
+
+.history-page h1 {
+  color: var(--color-wiki-text);
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0 0 1.5rem;
+}
+
+.history-status,
+.history-error {
+  color: var(--color-wiki-text);
+  background: var(--color-wiki-surface-muted);
+  border: 1px solid var(--color-wiki-border);
+  border-radius: 0.375rem;
+  padding: 1rem;
+}
+
+.history-error p {
+  margin: 0 0 1rem;
+}
+
+.history-list {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.history-card {
+  background: var(--color-wiki-surface);
+  border: 1px solid var(--color-wiki-border);
+  border-radius: 0.375rem;
+  padding: 1rem;
+}
+
+.history-card h2 {
+  color: var(--color-wiki-text);
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0 0 0.75rem;
+}
+
+.history-details {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  margin: 0;
+}
+
+.history-details dt {
+  color: var(--color-wiki-muted);
+  font-size: 0.875rem;
+}
+
+.history-details dd {
+  color: var(--color-wiki-text);
+  margin: 0.125rem 0 0;
+}
+
+.history-pagination {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+.history-pagination p {
+  color: var(--color-wiki-text);
+  margin: 0;
+}
