@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, required } from '@angular/forms/signals';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { take } from 'rxjs';
 import { AuthService } from '../auth.service';
 import { LoginFormModel } from './login';
@@ -13,6 +13,7 @@ import { LoginFormModel } from './login';
 })
 export class LoginComponent {
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
 
   protected loginForm = form(
@@ -36,7 +37,10 @@ export class LoginComponent {
             .subscribe({
               next: () => {
                 this.authService.isAuthenticated.set(true);
-                this.router.navigate(['/']);
+                const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+                this.router.navigateByUrl(
+                  returnUrl?.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : '/game',
+                );
               },
             });
         },
