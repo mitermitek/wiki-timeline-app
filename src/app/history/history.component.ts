@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { HistoryService } from './history.service';
 import { PaginationResponse, UserGameHistoryItem } from './history';
+import { formatDate } from '../shared/formatters';
 
 @Component({
   selector: 'app-history',
@@ -11,6 +12,7 @@ import { PaginationResponse, UserGameHistoryItem } from './history';
   styleUrl: './history.component.css',
 })
 export class HistoryComponent implements OnInit {
+  readonly formatDate = formatDate;
   readonly pageData = signal<PaginationResponse<UserGameHistoryItem> | null>(null);
   readonly loading = signal(false);
   readonly error = signal(false);
@@ -38,10 +40,5 @@ export class HistoryComponent implements OnInit {
           this.error.set(true);
         },
       });
-  }
-
-  formatDate(date: string): string {
-    const [year, month, day] = date.split('-');
-    return `${day}/${month}/${year}`;
   }
 }

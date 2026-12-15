@@ -33,7 +33,8 @@ export class DailyGameService {
 
         return this.getUserGames().pipe(
           map((games) => {
-            const existingGame = games.items[0];
+            const today = new Date().toLocaleDateString('sv-SE');
+            const existingGame = games.items.find((game) => game.dailyGame.creationDate === today);
 
             if (!existingGame) {
               throw error;
