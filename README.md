@@ -2,6 +2,9 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.2.
 
+The home page and leaderboard are available without signing in. Playing the daily game and viewing
+game history require an account.
+
 ## Development server
 
 To start a local development server, run:

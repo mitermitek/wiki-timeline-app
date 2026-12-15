@@ -7,7 +7,13 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'game',
+    component: AppShellComponent,
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./home/home.component').then((m) => m.HomeComponent),
+      },
+    ],
   },
   {
     path: 'auth/register',

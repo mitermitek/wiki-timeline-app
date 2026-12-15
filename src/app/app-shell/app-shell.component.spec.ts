@@ -30,6 +30,7 @@ describe('AppShellComponent', () => {
 
   it('offers the player app navigation and logs out from the shell', () => {
     const navigation = fixture.nativeElement.querySelector('nav');
+    expect(navigation.textContent).toContain('Accueil');
     expect(navigation.textContent).toContain('Jeu du jour');
     expect(navigation.textContent).toContain('Historique');
     expect(navigation.textContent).toContain('Classement');

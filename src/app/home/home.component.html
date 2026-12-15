@@ -1,0 +1,49 @@
+<main class="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+  <header class="border-b border-wiki-gray-200 pb-10">
+    <p class="mb-2 text-sm font-semibold uppercase tracking-wide text-wiki-muted">Wiki Timeline</p>
+    <h1 class="text-3xl font-semibold tracking-tight text-wiki-text sm:text-4xl">
+      Remettez l’histoire dans l’ordre
+    </h1>
+    <p class="mt-4 max-w-2xl text-lg text-wiki-muted">
+      Chaque jour, relevez un nouveau défi : replacez des événements historiques du plus ancien au
+      plus récent.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a routerLink="/game" class="wiki-button">Jouer au défi du jour</a>
+      <a routerLink="/leaderboard" class="wiki-button-secondary">Voir le classement</a>
+    </div>
+    @if (!authService.isAuthenticated()) {
+      <p class="mt-5 text-sm text-wiki-muted">
+        Pour jouer, <a routerLink="/auth/login" class="wiki-link">connectez-vous</a> ou
+        <a routerLink="/auth/register" class="wiki-link">créez un compte</a>. Le classement est
+        accessible sans compte.
+      </p>
+    }
+  </header>
+
+  <section class="border-b border-wiki-gray-200 py-10" aria-labelledby="rules-title">
+    <h2 id="rules-title" class="text-2xl font-semibold tracking-tight text-wiki-text">
+      Comment jouer ?
+    </h2>
+    <ol class="mt-4 list-decimal space-y-2 pl-6 text-wiki-text">
+      <li>Découvrez les événements du défi du jour.</li>
+      <li>Placez-les du plus ancien au plus récent.</li>
+      <li>Validez votre ordre : vous disposez de cinq tentatives au maximum.</li>
+    </ol>
+  </section>
+
+  <section class="py-10" aria-labelledby="score-title">
+    <h2 id="score-title" class="text-2xl font-semibold tracking-tight text-wiki-text">
+      Comment fonctionne le score ?
+    </h2>
+    <p class="mt-4 text-wiki-text">
+      Le score commence à 1 000 points. Chaque tentative supplémentaire retire 200 points et chaque
+      tranche complète de 10 secondes écoulées retire 1 point. Le score ne peut pas descendre sous
+      zéro.
+    </p>
+    <p class="mt-4 text-wiki-muted">
+      Retrouvez les 50 meilleurs scores cumulés dans le
+      <a routerLink="/leaderboard" class="wiki-link">classement général</a>.
+    </p>
+  </section>
+</main>
