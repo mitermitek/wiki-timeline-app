@@ -2,13 +2,14 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
-import { environment } from '../../environments/environment';
+import { BehaviorSubject } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { HistoryDetailComponent } from './history-detail.component';
 
 describe('HistoryDetailComponent', () => {
   let fixture: ComponentFixture<HistoryDetailComponent>;
   let httpTestingController: HttpTestingController;
+  let routeParams: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
   const gameResponse = {
     id: 21,
@@ -56,6 +57,7 @@ describe('HistoryDetailComponent', () => {
   };
 
   beforeEach(async () => {
+    routeParams = new BehaviorSubject(convertToParamMap({ id: '21' }));
     await TestBed.configureTestingModule({
       imports: [HistoryDetailComponent],
       providers: [
@@ -64,7 +66,7 @@ describe('HistoryDetailComponent', () => {
         provideRouter([]),
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: of(convertToParamMap({ id: '21' })) },
+          useValue: { paramMap: routeParams },
         },
       ],
     }).compileComponents();
@@ -107,6 +109,27 @@ describe('HistoryDetailComponent', () => {
     expect(fixture.nativeElement.querySelector('button[type="submit"]')).toBeNull();
   });
 
+  it('preserves zero scores and distinguishes unknown years', () => {
+    httpTestingController.expectOne(`${environment.apiUrl}/user-games/21`).flush({
+      ...gameResponse,
+      score: 0,
+      dailyGame: {
+        ...gameResponse.dailyGame,
+        entities: [
+          { ...gameResponse.dailyGame.entities[0], year: null },
+          { ...gameResponse.dailyGame.entities[1], year: 0 },
+        ],
+      },
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.history-result dd').textContent.trim()).toBe('0');
+    const years = Array.from(
+      fixture.nativeElement.querySelectorAll('.history-chronology li span'),
+    ).map((element) => (element as HTMLElement).textContent?.trim());
+    expect(years).toEqual(['0', 'Année inconnue']);
+  });
+
   it('shows a not-found state when the game does not exist or is not owned by the player', () => {
     httpTestingController
       .expectOne(`${environment.apiUrl}/user-games/21`)
@@ -115,5 +138,43 @@ describe('HistoryDetailComponent', () => {
 
     expect(fixture.nativeElement.textContent).toContain('Partie introuvable');
     expect(fixture.nativeElement.querySelector('form')).toBeNull();
+  });
+
+  it('cancels the previous request when the route changes', () => {
+    const previousRequest = httpTestingController.expectOne(`${environment.apiUrl}/user-games/21`);
+    routeParams.next(convertToParamMap({ id: '22' }));
+
+    expect(previousRequest.cancelled).toBe(true);
+    httpTestingController.expectOne(`${environment.apiUrl}/user-games/22`).flush({
+      ...gameResponse,
+      dailyGame: { ...gameResponse.dailyGame, theme: { id: 4, name: 'Sciences' } },
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Sciences');
+    expect(fixture.nativeElement.textContent).not.toContain('Histoire');
+  });
+
+  it('cancels an active request when the route becomes invalid', () => {
+    const previousRequest = httpTestingController.expectOne(`${environment.apiUrl}/user-games/21`);
+    routeParams.next(convertToParamMap({ id: 'invalid' }));
+    fixture.detectChanges();
+
+    expect(previousRequest.cancelled).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('Partie introuvable');
+  });
+
+  it('retries the current game after an error', () => {
+    httpTestingController
+      .expectOne(`${environment.apiUrl}/user-games/21`)
+      .flush(null, { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('[role="alert"] button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Chargement de la partie');
+    httpTestingController.expectOne(`${environment.apiUrl}/user-games/21`).flush(gameResponse);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Histoire');
   });
 });

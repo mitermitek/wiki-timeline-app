@@ -7,7 +7,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { AuthService } from './auth/auth.service';
 import { routes } from './app.routes';
-import { AppShellComponent } from './app-shell.component';
+import { AppShellComponent } from './app-shell/app-shell.component';
 import { environment } from '../environments/environment';
 
 describe('history route', () => {

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
-import { AuthService } from './auth/auth.service';
+import { AuthService } from '../auth/auth.service';
 import { AppShellComponent } from './app-shell.component';
 
 describe('AppShellComponent', () => {

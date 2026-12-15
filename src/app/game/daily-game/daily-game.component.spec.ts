@@ -2,9 +2,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { NEVER, of, throwError } from 'rxjs';
-import { DailyGameService } from './daily-game.service';
+import { DailyGameService } from '../daily-game.service';
 import { DailyGameComponent } from './daily-game.component';
-import { UserGame } from './daily-game';
+import { UserGame } from '../daily-game';
 
 describe('DailyGameComponent', () => {
   let fixture: ComponentFixture<DailyGameComponent>;

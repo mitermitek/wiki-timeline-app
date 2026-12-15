@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { GameTimelineComponent } from './game-timeline.component';
-import { GameEntity } from './daily-game';
+import { GameEntity } from '../daily-game';
 
 describe('GameTimelineComponent', () => {
   let fixture: ComponentFixture<GameTimelineComponent>;
@@ -53,5 +53,18 @@ describe('GameTimelineComponent', () => {
     expect(fixture.nativeElement.querySelector('[aria-live="polite"]')?.textContent).toContain(
       'Fondation de Rome déplacé à la position 2 sur 2.',
     );
+  });
+
+  it('shows zero and unknown years correctly when the timeline is revealed', () => {
+    fixture.componentRef.setInput('entities', [
+      { ...entities[0], year: null },
+      { ...entities[1], year: 0 },
+    ]);
+    fixture.componentRef.setInput('showYears', true);
+    fixture.detectChanges();
+
+    const items = fixture.nativeElement.querySelectorAll('ol li') as NodeListOf<HTMLLIElement>;
+    expect(items[0].textContent).toContain('Année inconnue');
+    expect(items[1].textContent).toContain('0');
   });
 });

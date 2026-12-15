@@ -1,59 +1,11 @@
 import { Component, computed, input, model, signal } from '@angular/core';
-import { GameEntity } from './daily-game';
+import { GameEntity } from '../daily-game';
+import { FallbackPipe } from '../../shared/presentation.pipes';
 
 @Component({
   selector: 'app-game-timeline',
-  template: `
-    <ol class="mt-4 space-y-3">
-      @for (entity of orderedEntities(); track entity.id; let index = $index) {
-        <li
-          class="rounded border border-wiki-border bg-wiki-surface p-4"
-          [attr.draggable]="canReorder()"
-          [attr.aria-describedby]="canReorder() ? 'reorder-instructions' : null"
-          [attr.aria-keyshortcuts]="canReorder() ? 'ArrowUp ArrowDown' : null"
-          [attr.tabindex]="canReorder() ? 0 : null"
-          (keydown)="onEntityKeydown($event, entity.id)"
-          (dragstart)="onDragStart($event, entity.id)"
-          (dragover)="onDragOver($event)"
-          (drop)="onDrop($event, entity.id)"
-          (dragend)="draggedEntityId.set(null)"
-        >
-          <h3 class="font-semibold text-wiki-text">{{ entity.title }}</h3>
-          @if (entity.description) {
-            <p class="mt-1 text-wiki-muted">{{ entity.description }}</p>
-          }
-          @if (showYears()) {
-            <p class="mt-2 font-medium text-wiki-text">
-              {{ entity.year ?? 'Année inconnue' }}
-            </p>
-          }
-          @if (canReorder()) {
-            <div class="mt-3 flex gap-2">
-              <button
-                type="button"
-                class="wiki-button min-h-11 min-w-11"
-                [disabled]="index === 0 || submitting()"
-                [attr.aria-label]="'Monter ' + entity.title"
-                (click)="moveEntity(entity.id, -1)"
-              >
-                Monter
-              </button>
-              <button
-                type="button"
-                class="wiki-button min-h-11 min-w-11"
-                [disabled]="index === orderedEntities().length - 1 || submitting()"
-                [attr.aria-label]="'Descendre ' + entity.title"
-                (click)="moveEntity(entity.id, 1)"
-              >
-                Descendre
-              </button>
-            </div>
-          }
-        </li>
-      }
-    </ol>
-    <p class="sr-only" aria-live="polite">{{ reorderAnnouncement() }}</p>
-  `,
+  imports: [FallbackPipe],
+  templateUrl: './game-timeline.component.html',
 })
 export class GameTimelineComponent {
   readonly entities = input.required<GameEntity[]>();
@@ -65,14 +17,17 @@ export class GameTimelineComponent {
   protected readonly draggedEntityId = signal<number | null>(null);
   protected readonly reorderAnnouncement = signal('');
   protected readonly orderedEntities = computed(() => {
+    let entities: GameEntity[];
     if (this.showYears()) {
-      return [...this.entities()].sort(compareEntitiesByYear);
+      entities = [...this.entities()].sort(compareEntitiesByYear);
+    } else {
+      const entitiesById = new Map(this.entities().map((entity) => [entity.id, entity]));
+      entities = this.order()
+        .map((id) => entitiesById.get(id))
+        .filter((entity): entity is GameEntity => entity !== undefined);
     }
 
-    const entitiesById = new Map(this.entities().map((entity) => [entity.id, entity]));
-    return this.order()
-      .map((id) => entitiesById.get(id))
-      .filter((entity): entity is GameEntity => entity !== undefined);
+    return entities;
   });
 
   protected moveEntity(entityId: number, offset: number): void {
