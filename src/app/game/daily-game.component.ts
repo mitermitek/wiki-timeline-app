@@ -222,7 +222,9 @@ export class DailyGameComponent implements OnInit {
     this.terminalOutcome.set(null);
     this.dailyGameService.openDailyGame().subscribe({
       next: (game) => {
-        this.orderedEntityIds.set(game.dailyGame.entities.map((entity) => entity.id));
+        this.orderedEntityIds.set(
+          game.dailyGame.entities.map((entity) => entity.id).sort((left, right) => left - right),
+        );
         this.state.set({ kind: 'game', game });
       },
       error: (error: unknown) => {
