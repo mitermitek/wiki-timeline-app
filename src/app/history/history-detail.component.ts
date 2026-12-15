@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HistoryService } from './history.service';
 import { UserGameDetail, UserGameDetailEntity } from './history';
+import { formatDate, formatElapsedTime } from '../shared/formatters';
 
 type HistoryDetailState = 'loading' | 'loaded' | 'error' | 'not-found';
 
@@ -14,6 +15,7 @@ type HistoryDetailState = 'loading' | 'loaded' | 'error' | 'not-found';
   styleUrl: './history-detail.component.css',
 })
 export class HistoryDetailComponent implements OnInit {
+  readonly formatDate = formatDate;
   readonly state = signal<HistoryDetailState>('loading');
   readonly game = signal<UserGameDetail | null>(null);
   readonly chronology = computed(() => {
@@ -33,13 +35,7 @@ export class HistoryDetailComponent implements OnInit {
       return '';
     }
 
-    const elapsedSeconds = Math.max(
-      0,
-      Math.floor((Date.parse(game.completedAt) - Date.parse(game.startedAt)) / 1000),
-    );
-    const minutes = Math.floor(elapsedSeconds / 60);
-    const seconds = elapsedSeconds % 60;
-    return `${minutes} min ${seconds} s`;
+    return formatElapsedTime(game.startedAt, game.completedAt);
   });
 
   private readonly route = inject(ActivatedRoute);
@@ -76,11 +72,6 @@ export class HistoryDetailComponent implements OnInit {
         );
       },
     });
-  }
-
-  formatDate(date: string): string {
-    const [year, month, day] = date.split('-');
-    return `${day}/${month}/${year}`;
   }
 }
 

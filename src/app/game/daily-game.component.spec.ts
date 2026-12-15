@@ -149,34 +149,27 @@ describe('DailyGameComponent', () => {
     ).toEqual(['970', '1 / 5', '5 min 0 s']);
   });
 
-  it('reopens a completed game with a generic result when the ending cannot be identified', async () => {
-    const entries = Array.from({ length: 5 }, (_, attemptIndex) =>
-      game.dailyGame.entities.map((entity, index) => ({
-        id: attemptIndex * game.dailyGame.entities.length + index + 1,
-        entity,
-        order: index + 1,
-      })),
-    )
-      .flat()
-      .reverse();
+  it('explains the unknown outcome when a completed game has no ordered-attempt data', async () => {
     service.openDailyGame.mockReturnValue(
       of({
         ...game,
         completedAt: '2026-12-15T10:05:00',
         score: 170,
-        entries,
+        entries: [],
       }),
     );
     await createComponent();
 
-    expect(fixture.nativeElement.textContent).toContain('Partie terminée');
+    expect(String(fixture.nativeElement.textContent).replace(/\s+/g, ' ')).toContain(
+      'L’API ne permet pas de déterminer si cette partie s’est terminée par une réussite ou par l’épuisement des tentatives.',
+    );
     expect(fixture.nativeElement.textContent).not.toContain('Réponse correcte');
     expect(fixture.nativeElement.textContent).not.toContain('Tentatives épuisées');
     expect(
       Array.from(fixture.nativeElement.querySelectorAll('dl dd')).map((value: unknown) =>
         String((value as HTMLElement).textContent),
       ),
-    ).toEqual(['170', '5 / 5', '5 min 0 s']);
+    ).toEqual(['170', '— / 5', '5 min 0 s']);
     expect(fixture.nativeElement.textContent).toContain('476');
     expect(
       fixture.nativeElement.querySelector('button[aria-label="Valider mon ordre"]'),
@@ -199,6 +192,16 @@ describe('DailyGameComponent', () => {
 
     expect(fixture.nativeElement.textContent).toContain('Vérifiez votre connexion');
     expect(fixture.nativeElement.querySelector('button')).not.toBeNull();
+  });
+
+  it('surfaces a conflict when the existing daily game cannot be found', async () => {
+    service.openDailyGame.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 409 })));
+    await createComponent();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'Le défi du jour existe déjà, mais il n’a pas pu être retrouvé.',
+    );
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).not.toBeNull();
   });
 
   it('announces the loading state while the challenge request is pending', async () => {

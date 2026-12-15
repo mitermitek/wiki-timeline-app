@@ -5,9 +5,8 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { environment } from '../../environments/environment';
 import { routes } from '../app.routes';
-import { LeaderboardComponent } from './leaderboard.component';
 
-describe('LeaderboardComponent', () => {
+describe('leaderboard route content', () => {
   let httpTestingController: HttpTestingController;
 
   beforeEach(() => {
@@ -24,9 +23,8 @@ describe('LeaderboardComponent', () => {
 
   it('lets a visitor open the public route and view leaderboard entries', async () => {
     const harness = await RouterTestingHarness.create();
-    const component = await harness.navigateByUrl('/leaderboard', LeaderboardComponent);
+    await harness.navigateByUrl('/leaderboard');
 
-    expect(component).toBeTruthy();
     expect(harness.routeNativeElement?.textContent).toContain('Chargement du classement');
 
     httpTestingController.expectOne(`${environment.apiUrl}/leaderboard`).flush([
@@ -48,7 +46,7 @@ describe('LeaderboardComponent', () => {
 
   it('shows an explicit empty state', async () => {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/leaderboard', LeaderboardComponent);
+    await harness.navigateByUrl('/leaderboard');
 
     httpTestingController.expectOne(`${environment.apiUrl}/leaderboard`).flush([]);
     harness.detectChanges();
@@ -60,7 +58,7 @@ describe('LeaderboardComponent', () => {
 
   it('shows an error and lets the visitor retry', async () => {
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/leaderboard', LeaderboardComponent);
+    await harness.navigateByUrl('/leaderboard');
 
     httpTestingController
       .expectOne(`${environment.apiUrl}/leaderboard`)

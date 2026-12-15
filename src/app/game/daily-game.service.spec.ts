@@ -98,6 +98,25 @@ describe('DailyGameService', () => {
     expect(result).toEqual(game);
   });
 
+  it('selects today’s game when an older game appears first in history', () => {
+    let result: UserGame | undefined;
+    service.openDailyGame().subscribe((openedGame) => (result = openedGame));
+
+    httpTestingController
+      .expectOne(`${environment.apiUrl}/user-games/daily`)
+      .flush({ message: 'User game already exists.' }, { status: 409, statusText: 'Conflict' });
+
+    httpTestingController.expectOne(`${environment.apiUrl}/user-games?page=1&pageSize=50`).flush({
+      items: [{ ...game, dailyGame: { ...game.dailyGame, creationDate: '2020-01-01' } }, game],
+      page: 1,
+      pageSize: 50,
+      totalCount: 2,
+      totalPages: 1,
+    });
+
+    expect(result).toEqual(game);
+  });
+
   it('preserves the conflict when today’s game is missing from the history response', () => {
     let responseError: unknown;
     service.openDailyGame().subscribe({ error: (error: unknown) => (responseError = error) });
@@ -105,10 +124,18 @@ describe('DailyGameService', () => {
     httpTestingController
       .expectOne(`${environment.apiUrl}/user-games/daily`)
       .flush({ message: 'User game already exists.' }, { status: 409, statusText: 'Conflict' });
-    httpTestingController
-      .expectOne(`${environment.apiUrl}/user-games?page=1&pageSize=50`)
-      .flush({ items: [], page: 1, pageSize: 50, totalCount: 0, totalPages: 0 });
+    httpTestingController.expectOne(`${environment.apiUrl}/user-games?page=1&pageSize=50`).flush({
+      items: [{ ...game, dailyGame: { ...game.dailyGame, creationDate: '2020-01-01' } }],
+      page: 1,
+      pageSize: 50,
+      totalCount: 1,
+      totalPages: 1,
+    });
 
-    expect(responseError).toMatchObject({ status: 409 });
+    expect(responseError).toMatchObject({
+      status: 409,
+      statusText: 'Conflict',
+      error: { message: 'User game already exists.' },
+    });
   });
 });

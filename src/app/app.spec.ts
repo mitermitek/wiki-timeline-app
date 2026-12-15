@@ -17,13 +17,10 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('provides a navigation link to the public leaderboard', () => {
+  it('does not render a duplicate navigation outside the active route shell', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
 
-    const leaderboardLink = (fixture.nativeElement as HTMLElement).querySelector(
-      'nav a[href="/leaderboard"]',
-    );
-    expect(leaderboardLink?.textContent).toContain('Classement');
+    expect((fixture.nativeElement as HTMLElement).querySelector('nav')).toBeNull();
   });
 });

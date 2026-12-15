@@ -50,8 +50,14 @@ export const routes: Routes = [
   },
   {
     path: 'leaderboard',
-    loadComponent: () =>
-      import('./leaderboard/leaderboard.component').then((m) => m.LeaderboardComponent),
+    component: AppShellComponent,
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./leaderboard/leaderboard.component').then((m) => m.LeaderboardComponent),
+      },
+    ],
   },
   {
     path: '**',
