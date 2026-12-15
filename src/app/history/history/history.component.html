@@ -9,7 +9,7 @@
     @case ('error') {
       <div class="history-error" role="alert">
         <p>Une erreur est survenue pendant le chargement de l’historique.</p>
-        <button class="wiki-button" type="button" (click)="loadPage(pageState.page)">
+        <button class="wiki-button-secondary" type="button" (click)="loadPage(pageState.page)">
           Réessayer
         </button>
       </div>
@@ -26,9 +26,11 @@
           aria-label="Parties récentes, de la plus récente à la plus ancienne"
         >
           @for (game of data.items; track game.id) {
-            <li class="history-card">
+            <li class="history-entry">
               <h2>
-                <a [routerLink]="['/history', game.id]">{{ game.dailyGame.theme.name }}</a>
+                <a class="wiki-link" [routerLink]="['/history', game.id]">
+                  {{ game.dailyGame.theme.name }}
+                </a>
               </h2>
               <dl class="history-details">
                 <div>
@@ -56,7 +58,7 @@
       @if (data.totalPages > 0) {
         <nav class="history-pagination" aria-label="Pagination de l’historique">
           <button
-            class="wiki-button"
+            class="wiki-button-secondary"
             type="button"
             [disabled]="data.page <= 1"
             (click)="loadPage(data.page - 1)"
@@ -65,7 +67,7 @@
           </button>
           <p aria-live="polite">Page {{ data.page }} sur {{ data.totalPages }}</p>
           <button
-            class="wiki-button"
+            class="wiki-button-secondary"
             type="button"
             [disabled]="data.page >= data.totalPages"
             (click)="loadPage(data.page + 1)"

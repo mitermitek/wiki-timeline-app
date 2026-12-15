@@ -1,50 +1,57 @@
-<form [formRoot]="loginForm">
-  <div>
-    <label>
-      <span>Adresse mail</span>
-      <input type="email" [formField]="loginForm.email" class="wiki-input mt-2" />
-    </label>
+<main class="auth-page" aria-labelledby="login-title">
+  <section class="auth-card">
+    <p class="text-sm font-semibold uppercase tracking-wide text-wiki-muted">Wiki Timeline</p>
+    <h1 id="login-title">Se connecter</h1>
 
-    @if (loginForm.email().touched() && loginForm.email().invalid()) {
-      <ul>
-        @for (error of loginForm.email().errors(); track error) {
-          <li>{{ error.message }}</li>
+    <form [formRoot]="loginForm" class="auth-form">
+      <div>
+        <label>
+          <span>Adresse mail</span>
+          <input type="email" [formField]="loginForm.email" class="wiki-input" />
+        </label>
+
+        @if (loginForm.email().touched() && loginForm.email().invalid()) {
+          <ul class="auth-errors">
+            @for (error of loginForm.email().errors(); track error) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
         }
-      </ul>
-    }
-  </div>
+      </div>
 
-  <div class="mt-2">
-    <label>
-      <span>Mot de passe</span>
-      <input type="password" [formField]="loginForm.password" class="wiki-input mt-2" />
-    </label>
+      <div>
+        <label>
+          <span>Mot de passe</span>
+          <input type="password" [formField]="loginForm.password" class="wiki-input" />
+        </label>
 
-    @if (loginForm.password().touched() && loginForm.password().invalid()) {
-      <ul>
-        @for (error of loginForm.password().errors(); track error) {
-          <li>{{ error.message }}</li>
+        @if (loginForm.password().touched() && loginForm.password().invalid()) {
+          <ul class="auth-errors">
+            @for (error of loginForm.password().errors(); track error) {
+              <li>{{ error.message }}</li>
+            }
+          </ul>
         }
-      </ul>
-    }
-  </div>
+      </div>
 
-  <div class="mt-2">
-    <input
-      type="checkbox"
-      id="remember-me"
-      [formField]="loginForm.rememberMe"
-      class="wiki-checkbox mr-2"
-    />
-    <label for="remember-me">Se souvenir de moi</label>
-  </div>
+      <div class="auth-remember-me">
+        <input
+          type="checkbox"
+          id="remember-me"
+          [formField]="loginForm.rememberMe"
+          class="wiki-checkbox"
+        />
+        <label for="remember-me">Se souvenir de moi</label>
+      </div>
 
-  <button type="submit" [disabled]="loginForm().invalid()" class="wiki-button mt-2">
-    Se connecter
-  </button>
-</form>
+      <button type="submit" [disabled]="loginForm().invalid()" class="wiki-button">
+        Se connecter
+      </button>
+    </form>
 
-<p class="mt-2">
-  Pas encore de compte ?
-  <a routerLink="/auth/register" class="wiki-link">Créer un compte</a>
-</p>
+    <p class="auth-footer">
+      Pas encore de compte ?
+      <a routerLink="/auth/register" class="wiki-link">Créer un compte</a>
+    </p>
+  </section>
+</main>

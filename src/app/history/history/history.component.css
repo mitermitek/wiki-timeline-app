@@ -1,23 +1,22 @@
 .history-page {
   margin: 0 auto;
-  max-width: 48rem;
-  padding: 2rem 1rem;
+  max-width: 56rem;
+  padding: 2.5rem 1rem;
 }
 
 .history-page h1 {
   color: var(--color-wiki-text);
-  font-size: 1.75rem;
-  font-weight: 700;
-  margin: 0 0 1.5rem;
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin: 0 0 2rem;
 }
 
 .history-status,
 .history-error {
   color: var(--color-wiki-text);
-  background: var(--color-wiki-surface-muted);
-  border: 1px solid var(--color-wiki-border);
-  border-radius: 0.375rem;
-  padding: 1rem;
+  border-left: 2px solid var(--color-wiki-border);
+  padding: 0.5rem 0 0.5rem 1rem;
 }
 
 .history-error p {
@@ -25,43 +24,34 @@
 }
 
 .history-list {
-  display: grid;
-  gap: 1rem;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.history-card {
-  background: var(--color-wiki-surface);
-  border: 1px solid var(--color-wiki-border);
-  border-radius: 0.375rem;
-  padding: 1rem;
+.history-entry {
+  align-items: center;
+  border-bottom: 1px solid var(--color-wiki-gray-200);
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem 0;
 }
 
-.history-card h2 {
+.history-entry:first-child {
+  border-top: 1px solid var(--color-wiki-gray-200);
+}
+
+.history-entry h2 {
   color: var(--color-wiki-text);
-  font-size: 1.125rem;
+  font-size: 1rem;
   font-weight: 600;
-  margin: 0 0 0.75rem;
-}
-
-.history-card a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.history-card a:focus-visible {
-  border-radius: 0.125rem;
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
+  margin: 0;
 }
 
 .history-details {
   display: grid;
-  gap: 0.75rem;
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.75rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
   margin: 0;
 }
 
@@ -72,6 +62,7 @@
 
 .history-details dd {
   color: var(--color-wiki-text);
+  font-variant-numeric: tabular-nums;
   margin: 0.125rem 0 0;
 }
 
@@ -81,10 +72,17 @@
   flex-wrap: wrap;
   gap: 1rem;
   justify-content: center;
-  margin-top: 1.5rem;
+  margin-top: 2rem;
 }
 
 .history-pagination p {
   color: var(--color-wiki-text);
   margin: 0;
+}
+
+@media (min-width: 40rem) {
+  .history-entry {
+    gap: 2rem;
+    grid-template-columns: minmax(12rem, 1fr) 2fr;
+  }
 }
